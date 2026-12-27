@@ -1,0 +1,6 @@
+{
+  "name": "LastCrate.Tests",
+  "references": ["LastCrate.Core"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

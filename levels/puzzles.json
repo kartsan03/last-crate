@@ -1,0 +1,27 @@
+{"levels":[
+  {"id":"L01_hidden_beam","order":["Bird"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":0,"y":0,"z":2},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0}]},
+    {"id":"Bird","kind":"Exhibit","origin":{"x":1,"y":0,"z":1},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Top","kind":"Rail","origin":{"x":1,"y":2,"z":1},"axis":"X","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L02_order_swap","order":["Top", "Bird"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":0,"y":0,"z":2},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0}]},
+    {"id":"Bird","kind":"Exhibit","origin":{"x":1,"y":0,"z":1},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Top","kind":"Rail","origin":{"x":1,"y":2,"z":1},"axis":"X","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Valve","kind":"Rail","origin":{"x":1,"y":1,"z":1},"axis":"Z","min":0,"max":1,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L03_coupled_tracks","order":["Wing"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":0,"y":0,"z":2},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0},{"x":1,"y":2,"z":0}]},
+    {"id":"Wing","kind":"Exhibit","origin":{"x":0,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":1,"y":0,"z":0},{"x":0,"y":0,"z":1}]},
+    {"id":"Amber","kind":"Rail","origin":{"x":0,"y":2,"z":1},"axis":"X","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Blue","kind":"Rail","origin":{"x":1,"y":2,"z":1},"axis":"Z","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L04_grand_carriage","order":["Wing", "Bell"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":0,"y":0,"z":2},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0}]},
+    {"id":"Wing","kind":"Exhibit","origin":{"x":0,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":1,"y":0,"z":0},{"x":1,"y":0,"z":1}]},
+    {"id":"Amber","kind":"Rail","origin":{"x":0,"y":2,"z":0},"axis":"X","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Blue","kind":"Rail","origin":{"x":1,"y":2,"z":0},"axis":"Z","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Gate","kind":"Rail","origin":{"x":1,"y":2,"z":2},"axis":"X","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Bell","kind":"Exhibit","origin":{"x":2,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0}]}
+  ]}
+]}
