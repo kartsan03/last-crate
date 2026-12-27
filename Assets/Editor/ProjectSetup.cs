@@ -36,8 +36,10 @@ namespace LastCrate.EditorTools
             PlayerSettings.bundleVersion = "0.1.0";
             PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetApiCompatibilityLevel(android, ApiCompatibilityLevel.NET_Standard);
-            PlayerSettings.SetScriptingDefineSymbols(android, "ENABLE_PICO_OPENXR_SDK");
+            PlayerSettings.SetScriptingDefineSymbols(android, "ENABLE_PICO_OPENXR_SDK;PICO_SPATIALIZER");
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.applicationEntry = AndroidApplicationEntry.Activity; // required by the PICO SDK
+            PlayerSettings.Android.optimizedFramePacing = false; // the XR runtime paces frames
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel29;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel35;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);

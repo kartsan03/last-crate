@@ -9,21 +9,26 @@ namespace LastCrate
     {
         public CarriagePresenter board;
         public Transform aimPose, beam;
-        public Collider undoButton, resetButton, nextButton;
+        public Collider undoButton, resetButton, nextButton, turnLeftButton, turnRightButton, minusButton, plusButton;
+        Collider[] buttonColliders;
         Collider hovered;
         bool locked, cycling, focused = true;
         int previous;
         const int Trigger=1, Cancel=2, Next=4, Prev=8, Left=16, Right=32,
                   Minus=64, Plus=128, Undo=256, Reset=512;
 
+        void Awake() => buttonColliders = new[]
+            { undoButton, resetButton, nextButton, turnLeftButton, turnRightButton, minusButton, plusButton };
+
         // PICO reports session focus: the board must not react while the system menu is open.
         void OnEnable() => PICOFeature.onAppFocusedAction += OnFocus;
         void OnDisable() => PICOFeature.onAppFocusedAction -= OnFocus;
         void OnFocus(bool value) => focused = value;
 
-        // Control names shared by the PICO 4 and PICO 4 Ultra OpenXR controller profiles.
+        // Control names shared by the PICO 4 and PICO 4 Ultra OpenXR controller profiles. Trigger and grip
+        // are read as analog values: the PICO emulator reports only those, never the separate click actions.
         static bool Down(XRController hand, string control) =>
-            hand?.TryGetChildControl<ButtonControl>(control)?.isPressed ?? false;
+            (hand?.TryGetChildControl<AxisControl>(control)?.ReadValue() ?? 0) > .5f;
 
         void Update()
         {
@@ -32,8 +37,8 @@ namespace LastCrate
             var stick = r?.TryGetChildControl<Vector2Control>("thumbstick")?.ReadValue() ?? Vector2.zero;
             Point();
             int buttons = 0;
-            if (Down(r, "triggerPressed")) buttons |= Trigger;
-            if (Down(r, "gripPressed")) buttons |= Cancel;
+            if (Down(r, "trigger")) buttons |= Trigger;
+            if (Down(r, "grip")) buttons |= Cancel;
             if (Down(r, "primaryButton")) buttons |= Next;
             if (Down(r, "secondaryButton")) buttons |= Prev;
             if (Down(l, "primaryButton")) buttons |= Undo;
@@ -66,8 +71,7 @@ namespace LastCrate
             if (!aimPose) return;
             bool hit = Physics.Raycast(aimPose.position, aimPose.forward, out var info, 3);
             if (beam) beam.localScale = new Vector3(1, 1, hit ? info.distance : 3);
-            var target = hit && (info.collider == undoButton || info.collider == resetButton
-                || info.collider == nextButton) ? info.collider : null;
+            var target = hit && System.Array.IndexOf(buttonColliders, info.collider) >= 0 ? info.collider : null;
             if (target == hovered) return;
             if (hovered) hovered.GetComponent<Renderer>().SetPropertyBlock(null);
             if (target) CarriagePresenter.Tint(target.GetComponent<Renderer>(), Color.cyan);
@@ -77,6 +81,10 @@ namespace LastCrate
         {
             if (button == undoButton) UndoMove();
             else if (button == resetButton) ResetBoard();
+            else if (button == turnLeftButton) board.Rotate(-1);
+            else if (button == turnRightButton) board.Rotate(1);
+            else if (button == minusButton) SlideMinus();
+            else if (button == plusButton) SlidePlus();
             else { board.NextLevel(); CancelFocus(); }
         }
 
@@ -96,7 +104,19 @@ namespace LastCrate
         public void PreviousPiece() => Cycle(-1);
         public void Confirm()
         {
-            if (board.Busy || board.Focus == null) return;
+            if (board.Busy) return;
+            if (!cycling && aimPose)
+            {
+                // A locked piece must not swallow clicks meant for another one, or for empty space.
+                string id = board.Aim(new Ray(aimPose.position, aimPose.forward));
+                if (id != board.Focus)
+                {
+                    board.Highlight(id);
+                    locked = id != null;
+                    return;
+                }
+            }
+            if (board.Focus == null) return;
             if (!locked) locked = true;
             else Act(0);
         }

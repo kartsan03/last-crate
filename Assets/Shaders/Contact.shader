@@ -33,7 +33,7 @@ Shader "LastCrate/Contact"
             }
             fixed4 frag(OutputVertex i) : SV_Target
             {
-                float stripe = step(.5, frac((i.uv.x+i.uv.y)*7));
+                float stripe = step(.5, frac((i.uv.x+i.uv.y)*3));
                 return fixed4(.81+.18*sin(_Time.y*12), .04+.32*stripe, .04+.24*stripe, 1);
             }
             ENDCG

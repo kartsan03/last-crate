@@ -4,7 +4,10 @@
 EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
-  m_Scenes: []
+  m_Scenes:
+  - enabled: 1
+    path: Assets/Scenes/MainGallery.unity
+    guid: 8e4b36fa038bbf1479036a543b723aec
   m_configObjects:
     ByteDance.PICO.XR.Settings: {fileID: 11400000, guid: 330ddb039d9772b4abfe4b927ac943ea, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 30e0498037b54b649ad38e5173d45fa9, type: 2}
