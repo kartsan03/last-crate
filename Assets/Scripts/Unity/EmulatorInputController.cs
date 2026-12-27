@@ -1,38 +1,50 @@
+using ByteDance.PICO.OpenXR;
 using UnityEngine;
-using UnityEngine.XR;
+using UnityEngine.InputSystem.Controls;
+using UnityEngine.InputSystem.XR;
 
 namespace LastCrate
 {
     public sealed class EmulatorInputController : MonoBehaviour
     {
         public CarriagePresenter board;
-        public Transform aimPose;
-        bool locked, cycling;
+        public Transform aimPose, beam;
+        public Collider undoButton, resetButton, nextButton;
+        Collider hovered;
+        bool locked, cycling, focused = true;
         int previous;
         const int Trigger=1, Cancel=2, Next=4, Prev=8, Left=16, Right=32,
                   Minus=64, Plus=128, Undo=256, Reset=512;
 
-        static bool Down(InputDevice device, InputFeatureUsage<bool> key) =>
-            device.TryGetFeatureValue(key, out bool value) && value;
+        // PICO reports session focus: the board must not react while the system menu is open.
+        void OnEnable() => PICOFeature.onAppFocusedAction += OnFocus;
+        void OnDisable() => PICOFeature.onAppFocusedAction -= OnFocus;
+        void OnFocus(bool value) => focused = value;
+
+        // Control names shared by the PICO 4 and PICO 4 Ultra OpenXR controller profiles.
+        static bool Down(XRController hand, string control) =>
+            hand?.TryGetChildControl<ButtonControl>(control)?.isPressed ?? false;
 
         void Update()
         {
-            var r = InputDevices.GetDeviceAtXRNode(XRNode.RightHand);
-            var l = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
-            r.TryGetFeatureValue(CommonUsages.primary2DAxis, out Vector2 stick);
+            if (!focused) return;
+            XRController r = XRController.rightHand, l = XRController.leftHand;
+            var stick = r?.TryGetChildControl<Vector2Control>("thumbstick")?.ReadValue() ?? Vector2.zero;
+            Point();
             int buttons = 0;
-            if (Down(r, CommonUsages.triggerButton)) buttons |= Trigger;
-            if (Down(r, CommonUsages.gripButton)) buttons |= Cancel;
-            if (Down(r, CommonUsages.primaryButton)) buttons |= Next;
-            if (Down(r, CommonUsages.secondaryButton)) buttons |= Prev;
-            if (Down(l, CommonUsages.primaryButton)) buttons |= Undo;
-            if (Down(l, CommonUsages.secondaryButton)) buttons |= Reset;
+            if (Down(r, "triggerPressed")) buttons |= Trigger;
+            if (Down(r, "gripPressed")) buttons |= Cancel;
+            if (Down(r, "primaryButton")) buttons |= Next;
+            if (Down(r, "secondaryButton")) buttons |= Prev;
+            if (Down(l, "primaryButton")) buttons |= Undo;
+            if (Down(l, "secondaryButton")) buttons |= Reset;
             if (Mathf.Abs(stick.x) > .7f) buttons |= stick.x < 0 ? Left : Right;
             else if (Mathf.Abs(stick.y) > .7f) buttons |= stick.y < 0 ? Minus : Plus;
             int pressed = buttons & ~previous;
             previous = buttons;
             if ((pressed & Reset) != 0) { ResetBoard(); return; }
             if ((pressed & Undo) != 0) { UndoMove(); return; }
+            if ((pressed & Trigger) != 0 && hovered) { Press(hovered); return; }
             if ((pressed & Left) != 0) board.Rotate(-1);
             if ((pressed & Right) != 0) board.Rotate(1);
             if (board.Busy || board.State.Solved) return;
@@ -47,6 +59,25 @@ namespace LastCrate
             else if ((pressed & Minus) != 0) SlideMinus();
             else if ((pressed & Plus) != 0) SlidePlus();
             else if ((pressed & Trigger) != 0) Confirm();
+        }
+
+        void Point()
+        {
+            if (!aimPose) return;
+            bool hit = Physics.Raycast(aimPose.position, aimPose.forward, out var info, 3);
+            if (beam) beam.localScale = new Vector3(1, 1, hit ? info.distance : 3);
+            var target = hit && (info.collider == undoButton || info.collider == resetButton
+                || info.collider == nextButton) ? info.collider : null;
+            if (target == hovered) return;
+            if (hovered) hovered.GetComponent<Renderer>().SetPropertyBlock(null);
+            if (target) CarriagePresenter.Tint(target.GetComponent<Renderer>(), Color.cyan);
+            hovered = target;
+        }
+        void Press(Collider button)
+        {
+            if (button == undoButton) UndoMove();
+            else if (button == resetButton) ResetBoard();
+            else { board.NextLevel(); CancelFocus(); }
         }
 
         public void CancelFocus()

@@ -11,6 +11,7 @@ namespace LastCrate
         public string levelId = "L01_hidden_beam";
         public float pitch = .15f;
         public Material solid, stripedGhost;
+        public TextMesh title;
         public GridState State { get; private set; }
         public bool Busy { get; private set; }
         public MoveResult LastResult { get; private set; }
@@ -40,6 +41,32 @@ namespace LastCrate
         void Awake()
         {
             initial = transform.localRotation;
+            Load(levelId);
+        }
+
+        public void NextLevel()
+        {
+            var levels = JsonUtility.FromJson<PuzzlePack>(puzzles.text).levels;
+            int i = System.Array.FindIndex(levels, l => l.id == levelId);
+            Load(levels[(i+1)%levels.Length].id);
+        }
+
+        public void Load(string id)
+        {
+            StopAllCoroutines();
+            foreach (Transform child in transform)
+            {
+                child.gameObject.SetActive(false);
+                Destroy(child.gameObject);
+            }
+            views.Clear();
+            hits.Clear();
+            selectable.Clear();
+            levelId = id;
+            LastResult = null;
+            turns = 0;
+            Rotate(0);
+            if (title) title.text = id.Substring(id.IndexOf('_')+1).Replace('_',' ').ToUpperInvariant();
             State = new GridState(LevelLoader.Load(puzzles.text, levelId, JsonUtility.FromJson<PuzzlePack>));
             foreach (var p in State.Level.Pieces)
             {
@@ -66,7 +93,7 @@ namespace LastCrate
             Sync();
         }
 
-        static void Tint(Renderer renderer, Color color)
+        internal static void Tint(Renderer renderer, Color color)
         {
             var props = new MaterialPropertyBlock();
             props.SetColor("_BaseColor", color);

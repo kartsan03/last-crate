@@ -10,6 +10,7 @@
 *.csproj
 *.unityproj
 *.sln
+*.slnx
 *.suo
 *.tmp
 *.user
@@ -17,6 +18,11 @@
 *.booproj
 *.apk
 *.aab
+
+# Copied into the project by the PICO SDK on load; proprietary, never commit
+/Assets/Resources/PXR_DebuggerPanel.prefab*
+/Assets/Resources/PXR_PICODebugger*
+/Assets/Resources/PXR_PicoDebuggerSO.asset*
 
 # Python
 __pycache__/

@@ -27,7 +27,10 @@ All four level fixtures in `levels/puzzles.json` (mirrored in `Assets/Levels/puz
 ## Repository layout
 
 - `Assets/Scripts/Core/`: engine-independent C# core (`Types.cs`, `GridState.cs`, `SweptPathChecker.cs`, `BfsSolver.cs`, `ReplayChecker.cs`, `LevelLoader.cs`, `LastCrate.Core.asmdef`).
-- `Assets/Scripts/Unity/`: Unity OpenXR presenter, striped contact-plane shader, and controller input bridge (`CarriagePresenter.cs`, `EmulatorInputController.cs`, `Contact.shader`).
+- `Assets/Scripts/Unity/`: Unity OpenXR presenter and controller input bridge (`CarriagePresenter.cs`, `EmulatorInputController.cs`).
+- `Assets/Shaders/`: striped contact-plane shader (`Contact.shader`).
+- `Assets/Editor/ProjectSetup.cs`: reproducible Android, URP and OpenXR configuration.
+- `Packages/manifest.json`: pinned packages, including the PICO Unity SDK (`com.bytedance.pico.xr`, tag `6.3.0`) from PICO's public Git repository.
 - `Assets/Tests/EditMode/`: Unity Test Framework EditMode test suite (`LastCrateCoreTests.cs`, `LastCrate.Tests.asmdef`).
 - `Assets/Levels/puzzles.json` & `levels/puzzles.json`: level definitions parsed directly by `UnityEngine.JsonUtility`.
 - `oracle/`: Python 3 standard-library reference implementation, full transition/reachability tests, and solver benchmark (`last_crate_core.py`, `test_last_crate.py`, `audit.py`).
@@ -43,7 +46,7 @@ python3 -B -m oracle.audit
 
 ## Unity 6 + PICO OS 6 Emulator setup
 
-1. Open the repository in **Unity 6 LTS** (`.NET Standard 2.1`, Android Build Support, PICO Unity SDK in **Unity OpenXR** mode).
+1. Open the repository in **Unity 6000.3.25f1** with Android Build Support. The project targets Android ARM64, IL2CPP, Vulkan and `.NET Standard 2.1`, and uses the PICO Unity SDK in **Unity OpenXR** mode with single-pass instanced stereo.
 2. Run **Window → General → Test Runner → EditMode → Run All** to execute `LastCrateCoreTests`.
 3. Attach `CarriagePresenter` to an empty carriage root (~1 m ahead, slightly below eye height), assign `Assets/Levels/puzzles.json`, a Lit material, and a material using `LastCrate/Contact`.
 4. Attach `EmulatorInputController` with `Board` and the right controller aim transform (or use primary/secondary focus cycling without ray aim):
