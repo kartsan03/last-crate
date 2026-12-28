@@ -19,6 +19,11 @@ namespace LastCrate
         readonly Dictionary<string, Transform> views = new Dictionary<string, Transform>();
         readonly Dictionary<Collider, string> hits = new Dictionary<Collider, string>();
         readonly List<string> selectable = new List<string>();
+        readonly Dictionary<string, (Transform body, Transform left, Transform right)> wings =
+            new Dictionary<string, (Transform, Transform, Transform)>();
+        readonly Dictionary<string, List<Renderer>> surfaces = new Dictionary<string, List<Renderer>>();
+        static readonly Color Brass = new Color(.83f,.53f,.18f);
+        Mesh bird, leftWing, rightWing, sculpture;
         Transform ghost;
         Quaternion initial;
         int turns;
@@ -38,8 +43,74 @@ namespace LastCrate
             return box.transform;
         }
 
+        void Accent(Transform parent, Vector3 center, Vector3 size, Color color)
+        {
+            var trim = Box(parent, center*pitch, size, solid);
+            Tint(trim.GetComponent<Renderer>(), color);
+        }
+
+        Transform Model(string id, Transform parent, Mesh mesh, Vector3 center, float scale)
+        {
+            var part = new GameObject(mesh.name).transform;
+            part.SetParent(parent, false);
+            part.localPosition = center*scale;
+            part.localScale = Vector3.one*scale;
+            part.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = part.gameObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterial = solid;
+            surfaces[id].Add(renderer);
+            return part;
+        }
+
+        void Exhibit(Transform root, PieceSpec piece)
+        {
+            bool folded = piece.Id == "Bird" || piece.Id == "Wing" || piece.Id == "Harp";
+            foreach (var c in piece.Cells)
+            {
+                var cell = new Vector3(c.x,c.y,c.z);
+                var hit = root.gameObject.AddComponent<BoxCollider>();
+                hit.center = cell*pitch;
+                hit.size = Vector3.one*(.91f*pitch);
+                hits.Add(hit, piece.Id);
+
+                // A tray for every occupied cell preserves the outline of L-shaped exhibits.
+                var tray = Box(root, (cell + Vector3.down*.38f)*pitch, new Vector3(.91f,.15f,.91f), solid);
+                surfaces[piece.Id].Add(tray.GetComponent<Renderer>());
+                Accent(root, cell + Vector3.down*.32f, new Vector3(.92f,.025f,.92f), Brass);
+                if (!folded) Model(piece.Id, root, sculpture, cell, pitch);
+            }
+            Accent(root, new Vector3(0,-.39f,-.46f), new Vector3(.40f,.085f,.018f), new Color(1,.93f,.77f));
+            if (!folded) return;
+            var body = Model(piece.Id, root, bird, Vector3.zero, pitch);
+            float h = ProceduralExhibits.Hinge;
+            var left = Model(piece.Id, body, leftWing, new Vector3(-h,-h,0), 1);
+            var right = Model(piece.Id, body, rightWing, new Vector3(h,-h,0), 1);
+            wings.Add(piece.Id, (body, left, right));
+        }
+
+        void Unfold(string id, float progress)
+        {
+            var pair = wings[id];
+            float angle = ProceduralExhibits.Spread*progress;
+            pair.body.localPosition = Vector3.up*(pitch*.32f*progress);
+            pair.left.localRotation = Quaternion.Euler(0,0,angle);
+            pair.right.localRotation = Quaternion.Euler(0,0,-angle);
+        }
+
+        void OnDestroy()
+        {
+            Destroy(bird);
+            Destroy(leftWing);
+            Destroy(rightWing);
+            Destroy(sculpture);
+        }
+
         void Awake()
         {
+            bird = ProceduralExhibits.Bird();
+            leftWing = ProceduralExhibits.Wing(true);
+            rightWing = ProceduralExhibits.Wing(false);
+            sculpture = ProceduralExhibits.Sculpture();
             initial = transform.localRotation;
             Load(levelId);
         }
@@ -60,6 +131,8 @@ namespace LastCrate
                 Destroy(child.gameObject);
             }
             views.Clear();
+            surfaces.Clear();
+            wings.Clear();
             hits.Clear();
             selectable.Clear();
             levelId = id;
@@ -74,9 +147,18 @@ namespace LastCrate
                 root.SetParent(transform, false);
                 views.Add(p.Id, root);
                 if (p.Kind != PieceKind.Frame) selectable.Add(p.Id);
+                surfaces.Add(p.Id, new List<Renderer>());
+                if (p.Kind == PieceKind.Exhibit)
+                {
+                    Exhibit(root, p);
+                    continue;
+                }
                 foreach (var c in p.Cells)
-                    Box(root, new Vector3(c.x,c.y,c.z)*pitch, Vector3.one*.91f, solid,
+                {
+                    var block = Box(root, new Vector3(c.x,c.y,c.z)*pitch, Vector3.one*.91f, solid,
                         p.Kind == PieceKind.Frame ? null : p.Id);
+                    surfaces[p.Id].Add(block.GetComponent<Renderer>());
+                }
                 if (p.Kind == PieceKind.Rail)
                 {
                     bool x = p.Axis == RailAxis.X;
@@ -84,9 +166,10 @@ namespace LastCrate
                     float center = (p.Min+p.Max)*.5f - (x ? p.Origin.x : p.Origin.z);
                     // Keep the guide in the gap between columns, clear of the lift.
                     var edge = x ? Vector3.forward : Vector3.right;
-                    var rail = Box(transform, Local(p.Origin)+(dir*center+edge*.5f)*pitch,
-                        Vector3.one*.035f + dir*(p.Max-p.Min+.89f), solid);
-                    Tint(rail.GetComponent<Renderer>(), new Color(.83f,.53f,.18f));
+                    var guide = Local(p.Origin)/pitch + dir*center + edge*.5f;
+                    var size = Vector3.one*.028f + dir*(p.Max-p.Min+.89f);
+                    Accent(transform, guide + Vector3.up*.085f, size, Brass);
+                    Accent(transform, guide - Vector3.up*.085f, size, Brass);
                 }
             }
             ghost = Box(transform, Vector3.zero, new Vector3(1,.018f,1), stripedGhost);
@@ -109,7 +192,7 @@ namespace LastCrate
                 Color color = p.Id == id ? Color.cyan :
                     !State.Solved && State.Level.Order[State.Delivered] == p.Id ? new Color(1,.9f,.68f) :
                     p.Kind == PieceKind.Frame ? new Color(.21f,.24f,.27f) : new Color(.72f,.38f,.14f);
-                foreach (var r in views[p.Id].GetComponentsInChildren<Renderer>()) Tint(r, color);
+                foreach (var r in surfaces[p.Id]) Tint(r, color);
             }
         }
 
@@ -159,6 +242,17 @@ namespace LastCrate
                 yield return null;
             }
             view.localPosition = to;
+            if (result.Accepted && delta == 0 && wings.ContainsKey(Focus))
+            {
+                // Start opening only once the lowest cell has cleared the top of the carriage.
+                for (float t = 0; t < 1; t += Time.unscaledDeltaTime/.46f)
+                {
+                    Unfold(Focus, Mathf.SmoothStep(0, 1, t));
+                    yield return null;
+                }
+                Unfold(Focus, 1);
+                yield return new WaitForSecondsRealtime(.18f);
+            }
             if (!result.Accepted)
             {
                 var dir = delta == 0 ? Vector3.up :
@@ -176,6 +270,7 @@ namespace LastCrate
         {
             Busy = false;
             ghost.gameObject.SetActive(false);
+            foreach (var id in wings.Keys) Unfold(id, 0);
             foreach (var pair in views)
             {
                 var a = State.Position(pair.Key);
