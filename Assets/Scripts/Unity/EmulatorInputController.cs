@@ -17,8 +17,12 @@ namespace LastCrate
         const int Trigger=1, Cancel=2, Next=4, Prev=8, Left=16, Right=32,
                   Minus=64, Plus=128, Undo=256, Reset=512;
 
-        void Awake() => buttonColliders = new[]
-            { undoButton, resetButton, nextButton, turnLeftButton, turnRightButton, minusButton, plusButton };
+        void Awake()
+        {
+            buttonColliders = new[]
+                { undoButton, resetButton, nextButton, turnLeftButton, turnRightButton, minusButton, plusButton };
+            if (resetButton) board.PlaceStatus(resetButton.transform);
+        }
 
         // PICO reports session focus: the board must not react while the system menu is open.
         void OnEnable() => PICOFeature.onAppFocusedAction += OnFocus;
@@ -98,6 +102,7 @@ namespace LastCrate
         {
             if (board.Busy || board.State.Solved) return;
             board.Cycle(sign);
+            board.Selected();
             locked = cycling = true;
         }
         public void NextPiece() => Cycle(1);
@@ -113,18 +118,20 @@ namespace LastCrate
                 {
                     board.Highlight(id);
                     locked = id != null;
+                    if (locked) board.Selected();
                     return;
                 }
             }
             if (board.Focus == null) return;
-            if (!locked) locked = true;
+            if (!locked) { locked = true; board.Selected(); }
             else Act(0);
         }
         void Act(int d)
         {
             if (board.Busy || board.Focus == null) return;
             board.Execute(d);
-            if (board.Busy) locked = cycling = false;
+            // Keep a rejected piece locked so the ray can move directly to a slide button.
+            if (board.Busy && board.LastResult.Reason != "order") locked = cycling = false;
         }
         public void SlideMinus() => Act(-1);
         public void SlidePlus() => Act(1);

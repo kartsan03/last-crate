@@ -24,6 +24,9 @@ namespace LastCrate
         readonly Dictionary<string, List<Renderer>> surfaces = new Dictionary<string, List<Renderer>>();
         static readonly Color Brass = new Color(.83f,.53f,.18f);
         Mesh bird, leftWing, rightWing, sculpture;
+        ProceduralAudio sounds;
+        TextMesh status;
+        float statusUntil;
         Transform ghost;
         Quaternion initial;
         int turns;
@@ -99,6 +102,8 @@ namespace LastCrate
 
         void OnDestroy()
         {
+            sounds?.Dispose();
+            if (status) Destroy(status.gameObject);
             Destroy(bird);
             Destroy(leftWing);
             Destroy(rightWing);
@@ -107,6 +112,7 @@ namespace LastCrate
 
         void Awake()
         {
+            sounds = new ProceduralAudio(gameObject);
             bird = ProceduralExhibits.Bird();
             leftWing = ProceduralExhibits.Wing(true);
             rightWing = ProceduralExhibits.Wing(false);
@@ -114,6 +120,27 @@ namespace LastCrate
             initial = transform.localRotation;
             Load(levelId);
         }
+
+        internal void PlaceStatus(Transform resetButton)
+        {
+            if (!title || !resetButton) return;
+            status = Instantiate(title, resetButton.position + Vector3.down*.09f, Quaternion.identity);
+            status.name = "Plinth status";
+            status.characterSize = .0046f;
+            status.color = new Color(1,.74f,.35f);
+            status.text = "";
+        }
+
+        void Update()
+        {
+            if (statusUntil > 0 && Time.unscaledTime >= statusUntil)
+            {
+                statusUntil = 0;
+                if (status) status.text = "";
+            }
+        }
+
+        internal void Selected() => sounds.Play(Cue.Select);
 
         public void NextLevel()
         {
@@ -218,6 +245,7 @@ namespace LastCrate
 
         public void Rotate(int step)
         {
+            if (step != 0) sounds.Play(Cue.Turn);
             turns = (turns+step)%4;
             transform.localRotation = initial * Quaternion.Euler(0,90*turns,0);
         }
@@ -228,7 +256,40 @@ namespace LastCrate
             LastResult = delta == 0 ? State.TryLift(Focus) : State.TrySlide(Focus, delta);
             ghost.gameObject.SetActive(false);
             if (LastResult.Accepted || LastResult.FirstBlockedCell.HasValue)
+            {
+                if (status) status.text = "";
                 StartCoroutine(Play(views[Focus], LastResult, delta));
+            }
+            else if (delta == 0 && LastResult.Reason == "order")
+            {
+                var piece = State.Level.Pieces.First(p => p.Id == Focus);
+                bool railOnly = piece.Kind == PieceKind.Rail && !State.Level.Order.Contains(Focus);
+                StartCoroutine(Reject(views[Focus], railOnly));
+            }
+        }
+
+        IEnumerator Reject(Transform view, bool railOnly)
+        {
+            Busy = true;
+            sounds.Play(Cue.Reject);
+            if (status)
+            {
+                status.text = railOnly ? "RAIL ONLY · USE SLIDE - / +" :
+                    "LIFT " + State.Level.Order[State.Delivered].ToUpperInvariant() + " FIRST";
+                statusUntil = Time.unscaledTime + 1.6f;
+            }
+            foreach (var r in surfaces[Focus]) Tint(r, new Color(1,.55f,.08f));
+            var rest = view.localPosition;
+            var horizontal = transform.InverseTransformDirection(Vector3.right);
+            for (float t = 0; t < 1; t += Time.unscaledDeltaTime/.18f)
+            {
+                float offset = .034f*(1-t)*(1-t)*Mathf.Sin(6*Mathf.PI*t);
+                view.localPosition = rest + horizontal*(pitch*offset);
+                yield return null;
+            }
+            view.localPosition = rest;
+            Highlight(Focus);
+            Busy = false;
         }
 
         IEnumerator Play(Transform view, MoveResult result, int delta)
@@ -242,6 +303,7 @@ namespace LastCrate
                 yield return null;
             }
             view.localPosition = to;
+            if (result.Accepted) sounds.Play(delta == 0 ? Cue.Clear : Cue.Detent);
             if (result.Accepted && delta == 0 && wings.ContainsKey(Focus))
             {
                 // Start opening only once the lowest cell has cleared the top of the carriage.
@@ -255,6 +317,7 @@ namespace LastCrate
             }
             if (!result.Accepted)
             {
+                sounds.Play(Cue.Blocked);
                 var dir = delta == 0 ? Vector3.up :
                     (State.Level.Pieces.First(p => p.Id == Focus).Axis == RailAxis.X ?
                      Vector3.right : Vector3.forward)*delta;
@@ -269,6 +332,7 @@ namespace LastCrate
         void Sync()
         {
             Busy = false;
+            if (status) status.text = "";
             ghost.gameObject.SetActive(false);
             foreach (var id in wings.Keys) Unfold(id, 0);
             foreach (var pair in views)
