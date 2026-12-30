@@ -12,6 +12,7 @@ namespace LastCrate
         public Collider undoButton, resetButton, nextButton, turnLeftButton, turnRightButton, minusButton, plusButton;
         Collider[] buttonColliders;
         Collider hovered;
+        TextMesh levelButtonLabel;
         bool locked, cycling, focused = true;
         int previous;
         const int Trigger=1, Cancel=2, Next=4, Prev=8, Left=16, Right=32,
@@ -22,6 +23,14 @@ namespace LastCrate
             buttonColliders = new[]
                 { undoButton, resetButton, nextButton, turnLeftButton, turnRightButton, minusButton, plusButton };
             if (resetButton) board.PlaceStatus(resetButton.transform);
+            // GalleryBuilder places the lettering beside the button as a separate scene object.
+            if (nextButton)
+                foreach (var label in Object.FindObjectsByType<TextMesh>(FindObjectsSortMode.None))
+                    if (label.text == "NEXT" && Vector3.Distance(label.transform.position, nextButton.transform.position) < .05f)
+                    {
+                        levelButtonLabel = label;
+                        break;
+                    }
         }
 
         // PICO reports session focus: the board must not react while the system menu is open.
@@ -50,10 +59,13 @@ namespace LastCrate
             if (Mathf.Abs(stick.x) > .7f) buttons |= stick.x < 0 ? Left : Right;
             else if (Mathf.Abs(stick.y) > .7f) buttons |= stick.y < 0 ? Minus : Plus;
             int pressed = buttons & ~previous;
+            bool backwards = (buttons & Cancel) != 0;
+            if (levelButtonLabel && ((buttons ^ previous) & Cancel) != 0)
+                levelButtonLabel.text = backwards ? "PREV" : "NEXT";
             previous = buttons;
             if ((pressed & Reset) != 0) { ResetBoard(); return; }
             if ((pressed & Undo) != 0) { UndoMove(); return; }
-            if ((pressed & Trigger) != 0 && hovered) { Press(hovered); return; }
+            if ((pressed & Trigger) != 0 && hovered) { Press(hovered, backwards); return; }
             if ((pressed & Left) != 0) board.Rotate(-1);
             if ((pressed & Right) != 0) board.Rotate(1);
             if (board.Busy || board.State.Solved) return;
@@ -81,7 +93,7 @@ namespace LastCrate
             if (target) CarriagePresenter.Tint(target.GetComponent<Renderer>(), Color.cyan);
             hovered = target;
         }
-        void Press(Collider button)
+        void Press(Collider button, bool backwards)
         {
             if (button == undoButton) UndoMove();
             else if (button == resetButton) ResetBoard();
@@ -89,7 +101,12 @@ namespace LastCrate
             else if (button == turnRightButton) board.Rotate(1);
             else if (button == minusButton) SlideMinus();
             else if (button == plusButton) SlidePlus();
-            else { board.NextLevel(); CancelFocus(); }
+            else if (button == nextButton)
+            {
+                if (backwards) board.PreviousLevel();
+                else board.NextLevel();
+                CancelFocus();
+            }
         }
 
         public void CancelFocus()

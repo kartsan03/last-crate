@@ -142,15 +142,29 @@ namespace LastCrate
 
         internal void Selected() => sounds.Play(Cue.Select);
 
-        public void NextLevel()
+        public void NextLevel() => ChangeLevel(1);
+        public void PreviousLevel() => ChangeLevel(-1);
+
+        void ChangeLevel(int step)
         {
-            var levels = JsonUtility.FromJson<PuzzlePack>(puzzles.text).levels;
-            int i = System.Array.FindIndex(levels, l => l.id == levelId);
-            Load(levels[(i+1)%levels.Length].id);
+            var pack = JsonUtility.FromJson<PuzzlePack>(puzzles.text);
+            int n = pack.levels.Length;
+            int i = System.Array.FindIndex(pack.levels, l => l.id == levelId);
+            ShowLevel(pack, (i+step+n)%n);
         }
 
         public void Load(string id)
         {
+            var pack = JsonUtility.FromJson<PuzzlePack>(puzzles.text);
+            int index = System.Array.FindIndex(pack.levels, l => l.id == id);
+            if (index < 0) throw new System.ArgumentException("Unknown level " + id);
+            ShowLevel(pack, index);
+        }
+
+        void ShowLevel(PuzzlePack pack, int index)
+        {
+            string id = pack.levels[index].id;
+            var level = LevelLoader.Load(pack, id);
             StopAllCoroutines();
             foreach (Transform child in transform)
             {
@@ -166,8 +180,12 @@ namespace LastCrate
             LastResult = null;
             turns = 0;
             Rotate(0);
-            if (title) title.text = id.Substring(id.IndexOf('_')+1).Replace('_',' ').ToUpperInvariant();
-            State = new GridState(LevelLoader.Load(puzzles.text, levelId, JsonUtility.FromJson<PuzzlePack>));
+            if (title)
+            {
+                string caption = id.Substring(id.IndexOf('_')+1).Replace('_',' ').ToUpperInvariant();
+                title.text = $"{index+1:00} / {pack.levels.Length:00} · {caption}";
+            }
+            State = new GridState(level);
             foreach (var p in State.Level.Pieces)
             {
                 var root = new GameObject(p.Id).transform;

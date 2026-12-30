@@ -11,7 +11,15 @@ EXPECTED = [
     ("Top+ Bird", 3),
     ("Top Valve- Bird", 7),
     ("Blue- Amber+ Amber+ Blue+ Wing", 6),
-    ("Blue+ Amber+ Amber+ Gate+ Blue+ Wing Amber- Bell", 34)
+    ("Blue+ Amber+ Amber+ Gate+ Blue+ Wing Amber- Bell", 34),
+    ("Bolt- Latch+ Latch Relic", 6),
+    ("Pin- Skid+ Arch+ Skid+ Pin+ Idol", 9),
+    ("Stop- Hood+ Beam+ Totem Beam- Cross- Crown", 25),
+    ("Slip+ Pin- Lower+ Lower+ Upper+ Upper+ Pin+ Harp", 18),
+    ("Twin- Bar- Lock- Lock- Bar+ Post+ Twin+ Twin+ Bust", 24),
+    ("South- East- North+ West+ Orb West- North- East+ South+ Urn", 11),
+    ("Bolt- Skid+ Arch+ Skid+ Bolt+ Key+ Key Arch- Bolt- Skid- Skid- Loom", 26),
+    ("Cross- Gate+ Pin- Sled+ Seal+ Top+ Seal Sled- Top- Pin+ Gate- Spire Cross+ Plug+ Atlas", 85),
 ]
 
 
@@ -25,7 +33,9 @@ def token(m):
 
 class Verification(unittest.TestCase):
     def test_shortest_and_history(self):
-        self.assertEqual(len(IDS), 4)
+        self.assertEqual(len(IDS), 12)
+        self.assertEqual(len(EXPECTED), len(IDS))
+        self.assertEqual(RAW, (Path(__file__).resolve().parents[1]/"Assets/Levels/puzzles.json").read_text())
         for i, (solution, visited) in enumerate(EXPECTED):
             s = state(i)
             result = BfsSolver.solve(s)

@@ -23,5 +23,72 @@
     {"id":"Blue","kind":"Rail","origin":{"x":1,"y":2,"z":0},"axis":"Z","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
     {"id":"Gate","kind":"Rail","origin":{"x":1,"y":2,"z":2},"axis":"X","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
     {"id":"Bell","kind":"Exhibit","origin":{"x":2,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L05_under_arch","order":["Latch", "Relic"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":0,"y":0,"z":1},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0},{"x":1,"y":2,"z":0}]},
+    {"id":"Relic","kind":"Exhibit","origin":{"x":2,"y":0,"z":1},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Latch","kind":"Rail","origin":{"x":1,"y":1,"z":1},"axis":"X","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Bolt","kind":"Rail","origin":{"x":2,"y":1,"z":1},"axis":"Z","min":0,"max":1,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L06_bridge_tuck","order":["Idol"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":0,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0}]},
+    {"id":"Idol","kind":"Exhibit","origin":{"x":0,"y":0,"z":1},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":1,"y":0,"z":0}]},
+    {"id":"Arch","kind":"Rail","origin":{"x":0,"y":1,"z":1},"axis":"Z","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":1,"y":1,"z":0}]},
+    {"id":"Skid","kind":"Rail","origin":{"x":0,"y":1,"z":2},"axis":"X","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Pin","kind":"Rail","origin":{"x":1,"y":1,"z":2},"axis":"Z","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L07_tall_totem","order":["Totem", "Crown"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":0,"y":0,"z":1},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0}]},
+    {"id":"Totem","kind":"Exhibit","origin":{"x":1,"y":0,"z":1},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0}]},
+    {"id":"Crown","kind":"Exhibit","origin":{"x":2,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":0,"z":1}]},
+    {"id":"Beam","kind":"Rail","origin":{"x":1,"y":2,"z":1},"axis":"X","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Hood","kind":"Rail","origin":{"x":2,"y":2,"z":1},"axis":"Z","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Stop","kind":"Rail","origin":{"x":2,"y":2,"z":2},"axis":"X","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Cross","kind":"Rail","origin":{"x":2,"y":1,"z":1},"axis":"X","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L08_vertical_pin","order":["Harp"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":1,"y":0,"z":2},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0}]},
+    {"id":"Harp","kind":"Exhibit","origin":{"x":0,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":1,"y":0,"z":0},{"x":0,"y":0,"z":1}]},
+    {"id":"Pin","kind":"Rail","origin":{"x":1,"y":1,"z":1},"axis":"Z","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0}]},
+    {"id":"Upper","kind":"Rail","origin":{"x":0,"y":2,"z":1},"axis":"X","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Lower","kind":"Rail","origin":{"x":0,"y":1,"z":1},"axis":"X","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Slip","kind":"Rail","origin":{"x":1,"y":1,"z":0},"axis":"X","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L09_twin_sweeper","order":["Bust"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":0,"y":0,"z":2},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0}]},
+    {"id":"Bust","kind":"Exhibit","origin":{"x":0,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":1,"y":0,"z":0}]},
+    {"id":"Twin","kind":"Rail","origin":{"x":1,"y":2,"z":0},"axis":"X","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":0,"z":1}]},
+    {"id":"Bar","kind":"Rail","origin":{"x":1,"y":2,"z":2},"axis":"Z","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Lock","kind":"Rail","origin":{"x":2,"y":2,"z":2},"axis":"X","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Post","kind":"Rail","origin":{"x":2,"y":2,"z":1},"axis":"Z","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L10_puzzle_box","order":["Orb", "Urn"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":1,"y":0,"z":1},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0}]},
+    {"id":"Orb","kind":"Exhibit","origin":{"x":0,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Urn","kind":"Exhibit","origin":{"x":1,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"West","kind":"Rail","origin":{"x":0,"y":2,"z":0},"axis":"Z","min":0,"max":1,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":0,"z":1}]},
+    {"id":"North","kind":"Rail","origin":{"x":0,"y":2,"z":2},"axis":"X","min":0,"max":1,"cells":[{"x":0,"y":0,"z":0},{"x":1,"y":0,"z":0}]},
+    {"id":"East","kind":"Rail","origin":{"x":2,"y":2,"z":1},"axis":"Z","min":0,"max":1,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":0,"z":1}]},
+    {"id":"South","kind":"Rail","origin":{"x":2,"y":2,"z":0},"axis":"X","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L11_cantilever_key","order":["Key", "Loom"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":0,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0},{"x":1,"y":2,"z":0}]},
+    {"id":"Loom","kind":"Exhibit","origin":{"x":1,"y":0,"z":2},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":1,"y":0,"z":0}]},
+    {"id":"Key","kind":"Rail","origin":{"x":1,"y":1,"z":0},"axis":"Z","min":0,"max":1,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Arch","kind":"Rail","origin":{"x":0,"y":1,"z":1},"axis":"Z","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":1,"y":1,"z":0}]},
+    {"id":"Skid","kind":"Rail","origin":{"x":0,"y":1,"z":2},"axis":"X","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Bolt","kind":"Rail","origin":{"x":1,"y":1,"z":2},"axis":"Z","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0}]}
+  ]},
+  {"id":"L12_grand_vault","order":["Seal", "Spire", "Atlas"],"intentionalDeadEnds":false,"pieces":[
+    {"id":"Frame","kind":"Frame","origin":{"x":0,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0},{"x":0,"y":2,"z":0},{"x":0,"y":2,"z":1}]},
+    {"id":"Seal","kind":"Rail","origin":{"x":0,"y":1,"z":1},"axis":"Z","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Spire","kind":"Exhibit","origin":{"x":2,"y":0,"z":1},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0}]},
+    {"id":"Atlas","kind":"Exhibit","origin":{"x":1,"y":0,"z":0},"axis":"","min":0,"max":0,"cells":[{"x":0,"y":0,"z":0},{"x":1,"y":0,"z":0}]},
+    {"id":"Sled","kind":"Rail","origin":{"x":0,"y":1,"z":2},"axis":"X","min":0,"max":1,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Top","kind":"Rail","origin":{"x":0,"y":2,"z":2},"axis":"X","min":0,"max":1,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Pin","kind":"Rail","origin":{"x":1,"y":1,"z":2},"axis":"Z","min":0,"max":2,"cells":[{"x":0,"y":0,"z":0},{"x":0,"y":1,"z":0}]},
+    {"id":"Gate","kind":"Rail","origin":{"x":1,"y":2,"z":1},"axis":"X","min":1,"max":2,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Cross","kind":"Rail","origin":{"x":2,"y":2,"z":1},"axis":"Z","min":0,"max":1,"cells":[{"x":0,"y":0,"z":0}]},
+    {"id":"Plug","kind":"Rail","origin":{"x":2,"y":1,"z":0},"axis":"Z","min":0,"max":1,"cells":[{"x":0,"y":0,"z":0}]}
   ]}
 ]}

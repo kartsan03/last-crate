@@ -11,22 +11,44 @@ namespace LastCrate.Tests
     {
         string raw;
         const string Hook = "L01_hidden_beam", Swap = "L02_order_swap",
-                     Tracks = "L03_coupled_tracks", Grand = "L04_grand_carriage";
+                     Tracks = "L03_coupled_tracks", Grand = "L04_grand_carriage",
+                     Vault = "L12_grand_vault";
 
         [SetUp]
         public void ReadFixture() => raw = File.ReadAllText(Path.Combine(Application.dataPath, "Levels/puzzles.json"));
         PuzzlePack Parse(string text) => JsonUtility.FromJson<PuzzlePack>(text);
         GridState State(string id) => new GridState(LevelLoader.Load(raw, id, Parse));
 
+        [Test]
+        public void CampaignOrder()
+        {
+            var levels = Parse(raw).levels;
+            Assert.AreEqual(12, levels.Length);
+            for (int i = 0; i < levels.Length; i++)
+            {
+                StringAssert.StartsWith($"L{i+1:00}_", levels[i].id);
+                Assert.IsFalse(levels[i].intentionalDeadEnds);
+            }
+        }
+
         [TestCase(Hook, 3, "Top+ Bird")]
         [TestCase(Swap, 7, "Top Valve- Bird")]
         [TestCase(Tracks, 6, "Blue- Amber+ Amber+ Blue+ Wing")]
         [TestCase(Grand, 34, "Blue+ Amber+ Amber+ Gate+ Blue+ Wing Amber- Bell")]
+        [TestCase("L05_under_arch", 6, "Bolt- Latch+ Latch Relic")]
+        [TestCase("L06_bridge_tuck", 9, "Pin- Skid+ Arch+ Skid+ Pin+ Idol")]
+        [TestCase("L07_tall_totem", 25, "Stop- Hood+ Beam+ Totem Beam- Cross- Crown")]
+        [TestCase("L08_vertical_pin", 18, "Slip+ Pin- Lower+ Lower+ Upper+ Upper+ Pin+ Harp")]
+        [TestCase("L09_twin_sweeper", 24, "Twin- Bar- Lock- Lock- Bar+ Post+ Twin+ Twin+ Bust")]
+        [TestCase("L10_puzzle_box", 11, "South- East- North+ West+ Orb West- North- East+ South+ Urn")]
+        [TestCase("L11_cantilever_key", 26, "Bolt- Skid+ Arch+ Skid+ Bolt+ Key+ Key Arch- Bolt- Skid- Skid- Loom")]
+        [TestCase(Vault, 85, "Cross- Gate+ Pin- Sled+ Seal+ Top+ Seal Sled- Top- Pin+ Gate- Spire Cross+ Plug+ Atlas")]
         public void OptimalAndReversible(string id, int count, string expected)
         {
             var s = State(id);
             var initial = s.Key;
             var result = BfsSolver.Solve(s);
+            Assert.NotNull(result.Solution);
             Assert.AreEqual(count, result.Visited);
             Assert.IsEmpty(result.DeadEnds);
             Assert.AreEqual(expected, string.Join(" ", result.Solution));
@@ -60,9 +82,18 @@ namespace LastCrate.Tests
         [TestCase(Swap, 7, 3)]
         [TestCase(Tracks, 6, 5)]
         [TestCase(Grand, 34, 8)]
+        [TestCase("L05_under_arch", 6, 4)]
+        [TestCase("L06_bridge_tuck", 9, 6)]
+        [TestCase("L07_tall_totem", 25, 7)]
+        [TestCase("L08_vertical_pin", 18, 8)]
+        [TestCase("L09_twin_sweeper", 24, 9)]
+        [TestCase("L10_puzzle_box", 11, 10)]
+        [TestCase("L11_cantilever_key", 26, 12)]
+        [TestCase(Vault, 85, 15)]
         public void AllTransitions(string id, int count, int depth)
         {
             var initial = State(id);
+            Assert.AreEqual(depth, BfsSolver.Solve(initial).Solution.Count);
             var queue = new Queue<(GridState state, MoveAction[] path)>();
             queue.Enqueue((initial, Array.Empty<MoveAction>()));
             var seen = new HashSet<string> { initial.Key };
@@ -213,10 +244,17 @@ namespace LastCrate.Tests
         }
 
         [Test]
-        public void WarmGrandSolve()
+        public void WarmGrandSolve() => CheckWarmSolve(State(Grand), 8, 34);
+
+        [Test]
+        public void WarmGrandVaultSolve() => CheckWarmSolve(State(Vault), 15, 85);
+
+        static void CheckWarmSolve(GridState s, int moves, int visited)
         {
-            var s = State(Grand);
-            BfsSolver.Solve(s);
+            var warm = BfsSolver.Solve(s);
+            Assert.AreEqual(moves, warm.Solution.Count);
+            Assert.AreEqual(visited, warm.Visited);
+            Assert.IsEmpty(warm.DeadEnds);
             var watch = System.Diagnostics.Stopwatch.StartNew();
             for (int i = 0; i < 20; i++) BfsSolver.Solve(s);
             watch.Stop();
